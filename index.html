@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewsVault — 2nd Year BSIT-A</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14;
+  --surface: #0e1420;
+  --surface2: #141c2e;
+  --border: rgba(100,140,255,0.15);
+  --border-glow: rgba(100,140,255,0.4);
+  --blue: #648cff;
+  --blue-dim: #3a5acc;
+  --teal: #00d4b8;
+  --purple: #a855f7;
+  --gold: #f59e0b;
+  --red: #ef4444;
+  --green: #22c55e;
+  --text: #c8d5f0;
+  --text-dim: #6b7fa8;
+  --text-bright: #e8f0ff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Starfield bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 45%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 20% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 85%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 70%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(2px 2px at 80% 35%, rgba(100,140,255,0.4) 0%, transparent 100%),
+    radial-gradient(2px 2px at 15% 55%, rgba(168,85,247,0.3) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* TOP BAR */
+.topbar {
+  background: rgba(14,20,32,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--blue);
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 8px var(--teal);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.4)} }
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+}
+.nav-links button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  letter-spacing: 0.08em;
+}
+.nav-links button:hover { color: var(--blue); border-color: var(--border); }
+.nav-links button.active {
+  color: var(--blue);
+  border-color: var(--blue-dim);
+  background: rgba(100,140,255,0.08);
+}
+
+.topbar-right {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+#live-clock { color: var(--teal); }
+
+/* HERO */
+.hero {
+  position: relative;
+  z-index: 1;
+  padding: 80px 60px 60px;
+  text-align: center;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(100,140,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--teal);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  font-size: clamp(42px, 7vw, 80px);
+  font-weight: 700;
+  color: var(--text-bright);
+  line-height: 1;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.hero-title span { color: var(--blue); }
+
+.hero-sub {
+  font-size: 14px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  margin-bottom: 40px;
+}
+
+.hero-stats {
+  display: inline-flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.h-stat {
+  padding: 14px 28px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.h-stat:last-child { border-right: none; }
+.h-stat-num {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--blue);
+  line-height: 1;
+}
+.h-stat-lbl {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* TICKER */
+.marquee-wrap {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: marquee 60s linear infinite;
+}
+.marquee-track span {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 0 40px;
+}
+.marquee-track span::before { content: '◆ '; color: var(--blue); }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* MAIN LAYOUT */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* SECTION */
+.section { display: none; padding: 48px 0 80px; }
+.section.active { display: block; animation: fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* PERIOD HEADER */
+.period-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.period-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  margin-bottom: 6px;
+}
+.period-name {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: -0.02em;
+}
+.period-name span { color: var(--blue); }
+.period-range {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: right;
+}
+.period-count { color: var(--teal); font-size: 18px; font-weight: 700; }
+
+/* FILTERS */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.filter-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.1em;
+}
+.filter-btn:hover { border-color: var(--blue-dim); color: var(--blue); }
+.filter-btn.on {
+  background: rgba(100,140,255,0.12);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+/* TIMELINE LAYOUT */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 20px; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--border) 5%, var(--border) 95%, transparent);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 0;
+  margin-bottom: 16px;
+}
+.entry-dot-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20px;
+}
+.entry-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--blue);
+  background: var(--bg);
+  box-shadow: 0 0 10px rgba(100,140,255,0.4);
+  flex-shrink: 0;
+  z-index: 1;
+}
+.entry-dot.empty-dot { border-color: var(--text-dim); box-shadow: none; }
+
+.entry-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-left: 10px;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.entry-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--blue), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.entry-card:hover { border-color: var(--border-glow); box-shadow: 0 4px 24px rgba(100,140,255,0.08); }
+.entry-card:hover::before { opacity: 1; }
+.entry-card.empty-card { opacity: 0.35; }
+
+.entry-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.entry-date {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+.entry-reporter {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  background: rgba(245,158,11,0.1);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+.entry-card.empty-card .entry-reporter { color: var(--red); background: rgba(239,68,68,0.1); }
+
+.entry-location {
+  font-size: 11px;
+  color: var(--teal);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.entry-location::before { content: '↗'; font-size: 10px; }
+
+.entry-text {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.entry-text.no-data { color: var(--text-dim); font-style: italic; }
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.t-crime { background: rgba(239,68,68,0.12); color: #f87171; }
+.t-politics { background: rgba(168,85,247,0.12); color: #c084fc; }
+.t-policy { background: rgba(245,158,11,0.12); color: #fbbf24; }
+.t-weather { background: rgba(34,197,94,0.12); color: #4ade80; }
+.t-health { background: rgba(0,212,184,0.12); color: #2dd4bf; }
+.t-env { background: rgba(34,197,94,0.12); color: #4ade80; }
+.t-intl { background: rgba(100,140,255,0.12); color: #818cf8; }
+.t-science { background: rgba(0,212,184,0.12); color: #2dd4bf; }
+.t-legal { background: rgba(239,68,68,0.12); color: #f87171; }
+.t-news { background: rgba(245,158,11,0.12); color: #fbbf24; }
+.t-none { background: rgba(107,127,168,0.1); color: var(--text-dim); }
+
+/* OVERVIEW DASHBOARD */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+.dash-card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+.dash-big { font-size: 48px; font-weight: 700; color: var(--blue); line-height: 1; margin-bottom: 8px; }
+.dash-big.warn { color: var(--red); }
+.dash-big.ok { color: var(--green); }
+.dash-lbl { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 0.15em; }
+
+.period-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.pov-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.pov-card:hover { border-color: var(--border-glow); box-shadow: 0 4px 24px rgba(100,140,255,0.08); }
+.pov-card::after {
+  content: attr(data-n);
+  position: absolute;
+  right: 16px; bottom: -10px;
+  font-size: 80px;
+  font-weight: 700;
+  color: rgba(100,140,255,0.05);
+  line-height: 1;
+  font-family: 'Space Mono', monospace;
+}
+.pov-period { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 0.15em; margin-bottom: 6px; }
+.pov-name { font-size: 22px; font-weight: 700; color: var(--text-bright); margin-bottom: 4px; }
+.pov-range { font-size: 11px; color: var(--text-dim); margin-bottom: 16px; }
+.pov-bar-bg { height: 3px; background: rgba(100,140,255,0.1); border-radius: 2px; margin-bottom: 8px; }
+.pov-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+.pov-count { font-size: 11px; color: var(--text-dim); }
+.pov-arrow { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--blue); margin-top: 12px; }
+
+footer {
+  position: relative; z-index: 1;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 24px 40px;
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+footer span { color: var(--blue); }
+
+@media (max-width: 768px) {
+  .topbar { padding: 10px 20px; }
+  .hero { padding: 48px 20px 40px; }
+  .wrapper { padding: 0 20px; }
+  .dash-grid { grid-template-columns: repeat(2,1fr); }
+  .period-overview-grid { grid-template-columns: 1fr; }
+  .hero-stats { flex-wrap: wrap; }
+  .timeline::before { left: 12px; }
+  .entry { grid-template-columns: 40px 1fr; }
+  .nav-links { display: none; }
+  footer { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    NewsVault
+  </div>
+  <div class="nav-links">
+    <button class="active" onclick="switchTab('overview',this)">Overview</button>
+    <button onclick="switchTab('prelim',this)">Prelim</button>
+    <button onclick="switchTab('midterm',this)">Midterm</button>
+    <button onclick="switchTab('prefinal',this)">Pre-Final</button>
+    <button onclick="switchTab('final',this)">Finals</button>
+  </div>
+  <div class="topbar-right"><span id="live-clock">--:--:--</span> &nbsp; BSIT-A</div>
+</div>
+
+<div class="marquee-wrap">
+  <div class="marquee-track" id="ticker">
+    <span>Abduction suspect arrested in Koronadal City</span>
+    <span>Barangay captain killed during Facebook livestream</span>
+    <span>LTO suspends e-vehicle impounding nationwide</span>
+    <span>Rep. Barzaga microphone cut in Congress</span>
+    <span>Kanlaon Volcano erupts — Alert Level 3</span>
+    <span>VP Sara Duterte faces impeachment proceedings</span>
+    <span>GenSan student found stabbed at home</span>
+    <span>German fugitive arrested in Kidapawan for child porn</span>
+    <span>Oil price hike takes effect Jan 20, 2026</span>
+    <span>3 gunmen killed in Shariff Aguak mayor ambush</span>
+    <span>Nipah Virus outbreak confirmed in West Bengal</span>
+    <span>Former House Speaker Jose de Venecia Jr. dies at 89</span>
+    <span>Aleson Shipping faces admin case over vessel sinking</span>
+    <span>Michelle Dee files cyberlibel vs Xian Gaza</span>
+    <span>Akbayan rallies as Duterte faces ICC hearing</span>
+    <span>US-Israel op believed to have killed Iran Supreme Leader</span>
+    <span>DOE issues orders vs 54 gas stations for hoarding</span>
+    <span>Nabalawag councilor shot along BARMM highway</span>
+    <span>Flight surcharges raised to Level 8</span>
+    <span>PAGASA declares start of dry season</span>
+    <span>Philippines allocates ₱20B fuel buffer fund</span>
+    <span>Houthi attacks escalate — Red Sea shipping threatened</span>
+    <span>5 police officers ambushed in Shariff Aguak</span>
+    <span>DILG bans street drinking nationwide</span>
+    <span>Artemis II breaks Apollo 13 distance record</span>
+    <span>PCO to file case vs Marcos health misinformation</span>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <!-- OVERVIEW -->
+  <div class="section active" id="overview">
+    <div style="padding-top:48px">
+      <div class="period-num">NEWS VAULT — AY 2025–2026</div>
+      <div class="period-name" style="margin-bottom:8px">Class <span>Archive</span></div>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:32px;max-width:600px">
+        Complete news monitoring archive for 2nd Year BSIT-A. Covers local, national, and international events reported across four grading periods, Nov 2025 – Apr 2026.
+      </p>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card"><div class="dash-big">37</div><div class="dash-lbl">Total Reports</div></div>
+      <div class="dash-card"><div class="dash-big ok">34</div><div class="dash-lbl">Submitted</div></div>
+      <div class="dash-card"><div class="dash-big warn">3</div><div class="dash-lbl">Missing</div></div>
+      <div class="dash-card" onclick="switchTab('prelim',null)"><div class="dash-big">8</div><div class="dash-lbl">Prelim</div></div>
+      <div class="dash-card" onclick="switchTab('midterm',null)"><div class="dash-big">15</div><div class="dash-lbl">Midterm</div></div>
+      <div class="dash-card" onclick="switchTab('prefinal',null)"><div class="dash-big">6</div><div class="dash-lbl">Pre-Final</div></div>
+    </div>
+
+    <div class="period-overview-grid">
+      <div class="pov-card" data-n="01" onclick="switchTab('prelim',null)">
+        <div class="pov-period">Period One</div>
+        <div class="pov-name">Preliminary</div>
+        <div class="pov-range">Nov 25 – Dec 10, 2025</div>
+        <div class="pov-bar-bg"><div class="pov-bar-fill" style="width:100%"></div></div>
+        <div class="pov-count">8 reports — complete</div>
+        <div class="pov-arrow">View records →</div>
+      </div>
+      <div class="pov-card" data-n="02" onclick="switchTab('midterm',null)">
+        <div class="pov-period">Period Two</div>
+        <div class="pov-name">Midterm</div>
+        <div class="pov-range">Jan 13 – Feb 23, 2026</div>
+        <div class="pov-bar-bg"><div class="pov-bar-fill" style="width:93%"></div></div>
+        <div class="pov-count">15 reports — 1 missing</div>
+        <div class="pov-arrow">View records →</div>
+      </div>
+      <div class="pov-card" data-n="03" onclick="switchTab('prefinal',null)">
+        <div class="pov-period">Period Three</div>
+        <div class="pov-name">Pre-Final</div>
+        <div class="pov-range">Mar 2 – Mar 9, 2026</div>
+        <div class="pov-bar-bg"><div class="pov-bar-fill" style="width:75%"></div></div>
+        <div class="pov-count">6 reports — 2 missing</div>
+        <div class="pov-arrow">View records →</div>
+      </div>
+      <div class="pov-card" data-n="04" onclick="switchTab('final',null)">
+        <div class="pov-period">Period Four</div>
+        <div class="pov-name">Finals</div>
+        <div class="pov-range">Mar 16 – Apr 8, 2026</div>
+        <div class="pov-bar-bg"><div class="pov-bar-fill" style="width:100%"></div></div>
+        <div class="pov-count">12 reports — complete</div>
+        <div class="pov-arrow">View records →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRELIM -->
+  <div class="section" id="prelim">
+    <div class="period-header">
+      <div>
+        <div class="period-num">Period One</div>
+        <div class="period-name">Prelim<span>.</span></div>
+      </div>
+      <div class="period-range">
+        <div>Nov 25 – Dec 10, 2025</div>
+        <div class="period-count">8 Reports</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn on" onclick="applyFilter('prelim','all',this)">All</button>
+      <button class="filter-btn" onclick="applyFilter('prelim','Crime',this)">Crime</button>
+      <button class="filter-btn" onclick="applyFilter('prelim','Policy',this)">Policy</button>
+      <button class="filter-btn" onclick="applyFilter('prelim','Politics',this)">Politics</button>
+      <button class="filter-btn" onclick="applyFilter('prelim','Weather',this)">Weather</button>
+    </div>
+    <div class="timeline" id="tl-prelim">
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Nov 25, 2025</div>
+            <div class="entry-reporter">aguahon</div>
+          </div>
+          <div class="entry-location">Koronadal City, South Cotabato</div>
+          <div class="entry-text">PNP Koronadal confirmed a woman in custody as the suspect in the abduction of a newborn from South Cotabato Provincial Hospital. PCol. Peter Pinalgan Jr. made the announcement. The suspect was personally identified by the baby's parents and may face charges under RA 7610.</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Nov 26, 2025</div>
+            <div class="entry-reporter">ambaan</div>
+          </div>
+          <div class="entry-location">Brgy. Tres de Mayo, Digos City, Davao del Sur</div>
+          <div class="entry-text">Punong Barangay Oscar "Dodong" Bucol Jr. was shot and killed on November 25 while live-streaming on Facebook while assisting a resident about a lost ID. He was declared dead on arrival at the hospital.</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Dec 1, 2025</div>
+            <div class="entry-reporter">andrada</div>
+          </div>
+          <div class="entry-location">Manila, Philippines — National</div>
+          <div class="entry-text">LTO suspended impounding of e-bikes and e-trikes on national highways on December 1. Chief Markus Lacanilao announced strict enforcement extends to January 2, 2026. December 1 designated an "information drive" for motorists.</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Politics">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Dec 2, 2025</div>
+            <div class="entry-reporter">batislaong</div>
+          </div>
+          <div class="entry-location">House of Representatives, Manila</div>
+          <div class="entry-text">Rep. Kiko Barzaga said his microphone was cut because he mentioned President Marcos after the House Committee on Ethics and Privileges recommended his 60-day suspension.</div>
+          <span class="tag t-politics">Politics</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Weather">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Dec 3, 2025</div>
+            <div class="entry-reporter">caayaman</div>
+          </div>
+          <div class="entry-location">Koronadal City, South Cotabato</div>
+          <div class="entry-text">Weather update for Koronadal City: partly sunny with scattered showers expected later. Temperatures ranging 24–31°C with high humidity and light to moderate winds. Residents advised to carry an umbrella.</div>
+          <span class="tag t-weather">Weather</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Politics">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Dec 8, 2025</div>
+            <div class="entry-reporter">cautivar</div>
+          </div>
+          <div class="entry-location">Davao / National</div>
+          <div class="entry-text">VP Sara Duterte's camp said it is ready to face a new impeachment complaint expected once the one-year filing ban lapses in February 2026. The Senate had previously archived the earlier complaint under the same rule.</div>
+          <span class="tag t-politics">Politics</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Dec 9, 2025</div>
+            <div class="entry-reporter">censer</div>
+          </div>
+          <div class="entry-location">General Santos City</div>
+          <div class="entry-text">A 21-year-old graduating student known as Alyas Jean was found dead inside her home with multiple stab wounds. Her family is seeking justice and calling on authorities to act swiftly.</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Multi-news">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta">
+            <div class="entry-date">Dec 10, 2025</div>
+            <div class="entry-reporter">corneja</div>
+          </div>
+          <div class="entry-location">National — Multi-event</div>
+          <div class="entry-text"><strong>[1]</strong> Gasoline up ₱1.20/L — 34th hike of 2025. <strong>[2]</strong> Kanlaon Volcano erupts, Alert Level 3 raised. <strong>[3]</strong> Oliver Amoroso retires from GMA News SVP post; Michelle Seva replaces, Marivic Araneta as OIC.</div>
+          <span class="tag t-news">Multi-News</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MIDTERM -->
+  <div class="section" id="midterm">
+    <div class="period-header">
+      <div>
+        <div class="period-num">Period Two</div>
+        <div class="period-name">Midterm<span>.</span></div>
+      </div>
+      <div class="period-range">
+        <div>Jan 13 – Feb 23, 2026</div>
+        <div class="period-count">15 Reports</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn on" onclick="applyFilter('midterm','all',this)">All</button>
+      <button class="filter-btn" onclick="applyFilter('midterm','Crime',this)">Crime</button>
+      <button class="filter-btn" onclick="applyFilter('midterm','Policy',this)">Policy</button>
+      <button class="filter-btn" onclick="applyFilter('midterm','Politics',this)">Politics</button>
+      <button class="filter-btn" onclick="applyFilter('midterm','Health',this)">Health</button>
+      <button class="filter-btn" onclick="applyFilter('midterm','Environment',this)">Environment</button>
+    </div>
+    <div class="timeline" id="tl-midterm">
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Jan 13, 2026</div><div class="entry-reporter">deygabi</div></div>
+          <div class="entry-location">Kidapawan City, North Cotabato</div>
+          <div class="entry-text">A 53-year-old German national "Art," wanted on 10 counts of child pornography under Canadian law, was arrested at Villanueva Subdivision, Brgy. Poblacion on Jan 9. Joint operation by Kidapawan City Police, PMFC, Fugitive Search Unit, PIU, and Security Group Eastern Mindanao.</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Accident">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Jan 14, 2026</div><div class="entry-reporter">espada</div></div>
+          <div class="entry-location">Brgy. Saravia, Koronadal City</div>
+          <div class="entry-text">Two motorcycles collided along national highway in Purok Maunlad, Brgy. Saravia. Reported by Barangay Kagawad Greg Presga via 95.7 Brigada News FM Koronadal.</div>
+          <span class="tag t-news">Accident</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Jan 19, 2026</div><div class="entry-reporter">felongco</div></div>
+          <div class="entry-location">Manila, Philippines — National</div>
+          <div class="entry-text">Shell, Seaoil, Cleanfuel, and Petrogaz announce fuel price hike effective Jan 20: gasoline +₱1.00/L, diesel +₱2.00/L, kerosene +₱1.50/L. Previous week also saw minor increases.</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Environment">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Jan 20, 2026</div><div class="entry-reporter">geronimo</div></div>
+          <div class="entry-location">Brgy. Maligo, Polomolok, South Cotabato</div>
+          <div class="entry-text">King Cobra (Banakon) over 10 ft killed by residents at Prk. Tinefulan on Jan 16 after community fears following a child's prior death by snakebite. Wildlife Enforcement Officers responded. MENRO stressed proper wildlife coordination procedures.</div>
+          <span class="tag t-env">Environment</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Jan 21, 2026</div><div class="entry-reporter">higado</div></div>
+          <div class="entry-location">Maguindanao del Sur</div>
+          <div class="entry-text">Three gunmen killed after daylight ambush on Shariff Aguak Mayor Ampatuan. Mayor escaped; 2 escorts wounded. Suspects intercepted in Brgy. Meta after a 30-minute pursuit and neutralized by authorities.</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Health">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 2, 2026</div><div class="entry-reporter">higremal</div></div>
+          <div class="entry-location">West Bengal, India — International</div>
+          <div class="entry-text">Nipah Virus (NiV) health alert issued. The lethal zoonotic pathogen is spread by fruit bats and classified as a WHO priority pathogen. India confirmed 2 cases in West Bengal as of Jan 28, 2026 — no widespread transmission detected.</div>
+          <span class="tag t-health">Health</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 3, 2026</div><div class="entry-reporter">macadatu</div></div>
+          <div class="entry-location">Cotabato City</div>
+          <div class="entry-text">Cotabato City Police reported zero accidents during the entire Boss Ironman Challenge 2026. The achievement was credited to coordinated deployment of personnel, traffic units, and partner agencies. (93.7 Star FM Cotabato)</div>
+          <span class="tag t-policy">Public Safety</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 4, 2026</div><div class="entry-reporter">matchacon</div></div>
+          <div class="entry-location">Koronadal City, South Cotabato</div>
+          <div class="entry-text">SKSU confirmed Nhiezer Rolliene Jane U. Aguacito, RN — BSN Batch 2024 grad and recent board passer — was killed in a shooting at Brgy. City Heights while riding a tricycle home. #JusticeForNurseNhiezer trended widely on social media.</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Environment">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 9, 2026</div><div class="entry-reporter">muyco</div></div>
+          <div class="entry-location">Brgy. Sta. Cruz, Koronadal City</div>
+          <div class="entry-text">City ENRO collected 700kg of waste from DPWH View Deck near Bishop's Palace on Feb 7. Items included bottles, cups, and cellophane. Fastfood chains urged to address littering by their customers. (CENRO Agustus Bretana)</div>
+          <span class="tag t-env">Environment</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Obituary">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 10, 2026</div><div class="entry-reporter">orillo</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">Former House Speaker Jose de Venecia Jr. has died at age 89. He served multiple terms as Speaker of the House of Representatives. (95.7 Brigada News FM Koronadal)</div>
+          <span class="tag t-news">Obituary</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 11, 2026</div><div class="entry-reporter">padrones</div></div>
+          <div class="entry-location">National — Maritime</div>
+          <div class="entry-text">DOTr cited overloading as key cause of M/V Trisha Kerstin 3 sinking despite valid seaworthiness certificate. Administrative charges ordered vs Aleson Shipping Lines. MARINA and PCG Region IX personnel suspended. (GMA News)</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="None">
+        <div class="entry-dot-col"><div class="entry-dot empty-dot"></div></div>
+        <div class="entry-card empty-card">
+          <div class="entry-meta"><div class="entry-date">Feb 16, 2026</div><div class="entry-reporter">respuesto</div></div>
+          <div class="entry-text no-data">No report was submitted for this entry slot.</div>
+          <span class="tag t-none">No Entry</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 17, 2026</div><div class="entry-reporter">santiago</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">Michelle Dee filed a cyberlibel complaint at the NBI against Xian Gaza and 4 social media pages after allegedly defamatory statements were made. (GMA Entertainment)</div>
+          <span class="tag t-legal">Legal</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 18, 2026</div><div class="entry-reporter">sorilla</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">Palace clarified: Feb 18 is NOT a holiday despite Ramadan and Ash Wednesday coinciding. Feb 17 was a special non-working holiday for Chinese New Year. Eid al-Fitr remains a regular holiday in March. (PDI)</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Politics">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Feb 23, 2026</div><div class="entry-reporter">tablazon</div></div>
+          <div class="entry-location">Boy Scout Circle, Manila</div>
+          <div class="entry-text">Akbayan and SIKLAB staged a "People Power vs. Duterte's EJK" rally coinciding with Duterte's first ICC confirmation of charges hearing. Protesters carried yellow ribbons calling for accountability. (ABS-CBN)</div>
+          <span class="tag t-politics">Politics</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRE-FINAL -->
+  <div class="section" id="prefinal">
+    <div class="period-header">
+      <div>
+        <div class="period-num">Period Three</div>
+        <div class="period-name">Pre-Final<span>.</span></div>
+      </div>
+      <div class="period-range">
+        <div>Mar 2 – Mar 9, 2026</div>
+        <div class="period-count">6 Reports</div>
+      </div>
+    </div>
+    <div class="timeline" id="tl-prefinal">
+
+      <div class="entry" data-cat="None">
+        <div class="entry-dot-col"><div class="entry-dot empty-dot"></div></div>
+        <div class="entry-card empty-card">
+          <div class="entry-meta"><div class="entry-date">Mar 2, 2026</div><div class="entry-reporter">adaniel</div></div>
+          <div class="entry-text no-data">No report was submitted for this entry slot.</div>
+          <span class="tag t-none">No Entry</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="None">
+        <div class="entry-dot-col"><div class="entry-dot empty-dot"></div></div>
+        <div class="entry-card empty-card">
+          <div class="entry-meta"><div class="entry-date">Mar 2, 2026</div><div class="entry-reporter">aguahon</div></div>
+          <div class="entry-text no-data">No report was submitted for this entry slot.</div>
+          <span class="tag t-none">No Entry</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="International">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 2, 2026</div><div class="entry-reporter">aman</div></div>
+          <div class="entry-location">Iran / Middle East — International</div>
+          <div class="entry-text">US released footage on Feb 28 of strikes believed to have killed Iran Supreme Leader Ali Khamenei. Both the US and Israel confirmed his death. Iran retaliated with missiles against Israel and 7+ countries, including Gulf states hosting US bases. (CENTCOM/Reuters)</div>
+          <span class="tag t-intl">International</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="International">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 3, 2026</div><div class="entry-reporter">ambaan</div></div>
+          <div class="entry-location">South Korea / Philippines — International</div>
+          <div class="entry-text">A 4,000 sq meter war monument in South Korea honors over 100 Filipino soldiers killed in the Korean War. The Philippines was among Asia's wealthiest nations in the 1950s–60s, providing food, medicine, and support for South Korea's rebuilding. (GMA #IWitness)</div>
+          <span class="tag t-intl">History</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Politics">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 4, 2026</div><div class="entry-reporter">amorga</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">Sara Duterte's legal team said it will review the House finding that the 3rd and 4th impeachment complaints are sufficient in form and substance. Defense counsel Atty. Poa confirmed awareness and said the camp will use constitutional processes. (Mindanao Times)</div>
+          <span class="tag t-politics">Politics</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 9, 2026</div><div class="entry-reporter">andrada</div></div>
+          <div class="entry-location">Manila, Philippines — National</div>
+          <div class="entry-text">DOE issued show-cause orders against 54 gas stations for hoarding amid Middle East-driven oil price spike. Energy Secretary Garin stated that withholding fuel sales while waiting for higher prices is illegal. Approximately 8 weeks' supply confirmed. (ABS-CBN)</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FINALS -->
+  <div class="section" id="final">
+    <div class="period-header">
+      <div>
+        <div class="period-num">Period Four</div>
+        <div class="period-name">Finals<span>.</span></div>
+      </div>
+      <div class="period-range">
+        <div>Mar 16 – Apr 8, 2026</div>
+        <div class="period-count">12 Reports</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn on" onclick="applyFilter('final','all',this)">All</button>
+      <button class="filter-btn" onclick="applyFilter('final','Crime',this)">Crime</button>
+      <button class="filter-btn" onclick="applyFilter('final','Policy',this)">Policy</button>
+      <button class="filter-btn" onclick="applyFilter('final','Politics',this)">Politics</button>
+      <button class="filter-btn" onclick="applyFilter('final','International',this)">International</button>
+      <button class="filter-btn" onclick="applyFilter('final','Weather',this)">Weather</button>
+    </div>
+    <div class="timeline" id="tl-final">
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 16, 2026</div><div class="entry-reporter">ariola</div></div>
+          <div class="entry-location">Brgy. Poblacion 8, Nabalawag, SGA BARMM</div>
+          <div class="entry-text">First councilor of Nabalawag, SGA BARMM shot and wounded along the national highway at 12:33 PM on Monday, March 16. The victim was immediately transported for medical treatment. (DXDN 103.3 Max FM Midsayap)</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 17, 2026</div><div class="entry-reporter">batislaong</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">Apr 1–15 flights will cost up to ₱6,200 more as fuel surcharges were raised to Level 8. Domestic: ₱253–₱787 per passenger. International: ₱835.05–₱6,208.98. The increase is driven by rising global oil prices. (Philippine Star)</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Politics">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 18, 2026</div><div class="entry-reporter">batoctoy</div></div>
+          <div class="entry-location">House of Representatives, Manila</div>
+          <div class="entry-text">House justice committee resumed deliberations on the 3rd and 4th impeachment complaints against VP Sara Duterte. Chairwoman Rep. Luistro: the hearing is "not about judgment but justification." Charges include unexplained wealth, threats, and confidential fund misuse. (ABS-CBN)</div>
+          <span class="tag t-politics">Politics</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 23, 2026</div><div class="entry-reporter">calanao</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">Trillanes filed a cyberlibel complaint at the DOJ against 18 "ex-marines" who claimed to have delivered ICC money to his home. Their accounts changed across every interview, contradicting their joint affidavit. Five former associates allegedly offered money not to testify.</div>
+          <span class="tag t-legal">Legal</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Weather">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 24, 2026</div><div class="entry-reporter">cautivar</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">PAGASA officially declared the start of the dry season on March 24, marking the end of the amihan (northeast monsoon). Warmer temperatures expected nationwide. No LPAs monitored in PAR. Some northeasterly winds persist in Northern Luzon. Heat-related illness warnings issued. (Brigada)</div>
+          <span class="tag t-weather">Weather</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 25, 2026</div><div class="entry-reporter">cayugan</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">Philippine government allocated ₱20 billion into a fuel buffer fund to cushion the impact of soaring global oil prices driven by the Middle East crisis. Pump prices warned to spike sharply, straining consumers and the economy. (95.7 Brigada Koronadal)</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="International">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 30, 2026</div><div class="entry-reporter">censer</div></div>
+          <div class="entry-location">Middle East — International</div>
+          <div class="entry-text">Israel struck Houthi positions after the group launched two separate attacks in a single day. Houthis vowed to resume operations, further escalating tensions and posing increasing threats to Red Sea shipping lanes. (News5/Reuters)</div>
+          <span class="tag t-intl">International</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Crime">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Mar 31, 2026</div><div class="entry-reporter">corcuera</div></div>
+          <div class="entry-location">Shariff Aguak, Maguindanao del Sur</div>
+          <div class="entry-text">A PMFC police car (Body No. 767) carrying 5 officers was ambushed in Brgy. Poblacion, Shariff Aguak. Multiple officers killed or wounded. The vehicle was cordoned at the crime scene pending investigation. (Primetime News Cotabato)</div>
+          <span class="tag t-crime">Crime</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Multi-news">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Apr 1, 2026</div><div class="entry-reporter">corneja</div></div>
+          <div class="entry-location">National — Multi-event</div>
+          <div class="entry-text"><strong>[1]</strong> Supermarket prices rising due to the gasoline price hike. <strong>[2]</strong> Government employees get half-day WFH on Miyerkules Santo. <strong>[3]</strong> Former gas station supervisor arrested for stealing ₱57M in company earnings. (GMA News)</div>
+          <span class="tag t-news">Multi-News</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Policy">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Apr 6, 2026</div><div class="entry-reporter">dable</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">DILG Secretary Remulla announced a ban on drinking in streets and public spaces. Tables and chairs on sidewalks for drinking sessions also prohibited. Street drinking cited as the #1 cause of fights and #2 cause of sexual harassment. Violators to be apprehended. (ABS-CBN/TV Patrol)</div>
+          <span class="tag t-policy">Policy</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Science">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Apr 7, 2026</div><div class="entry-reporter">deygabi</div></div>
+          <div class="entry-location">Space — International</div>
+          <div class="entry-text">NASA's Artemis II crew of four astronauts broke the human spaceflight distance record of 248,655 miles set by Apollo 13 in April 1970, just before beginning their lunar fly-around and far side observations. This marks the farthest humans have ever traveled from Earth. (KKTV 11 News)</div>
+          <span class="tag t-science">Science</span>
+        </div>
+      </div>
+
+      <div class="entry" data-cat="Politics">
+        <div class="entry-dot-col"><div class="entry-dot"></div></div>
+        <div class="entry-card">
+          <div class="entry-meta"><div class="entry-date">Apr 8, 2026</div><div class="entry-reporter">diano</div></div>
+          <div class="entry-location">National</div>
+          <div class="entry-text">PCO to file legal complaints against those spreading false information about President Marcos's health. PCO Secretary Gomez stated that evidence is being gathered for a DOJ complaint the following week. Malacañang has consistently said Marcos is well. (GMA News)</div>
+          <span class="tag t-politics">Politics</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>NewsVault</span> &nbsp;·&nbsp; 2nd Year BSIT-A &nbsp;·&nbsp; AY 2025–2026 &nbsp;·&nbsp; All Periods Loaded
+</footer>
+
+<script>
+  // Tab switching
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (btn) {
+      document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Filter for timeline
+  function applyFilter(period, cat, btn) {
+    const container = document.getElementById('tl-' + period);
+    container.querySelectorAll('.entry').forEach(entry => {
+      entry.style.display = (cat === 'all' || entry.dataset.cat === cat) ? '' : 'none';
+    });
+    btn.closest('.filter-bar').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+  }
+
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('live-clock').textContent =
+      pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Duplicate ticker for seamless loop
+  const tk = document.getElementById('ticker');
+  tk.innerHTML += tk.innerHTML;
+</script>
+</body>
+</html>
